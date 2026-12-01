@@ -781,7 +781,18 @@ const DEFAULT_CATS = [
 const SB_URL = 'https://luiukheidcnyyqkblgzx.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1aXVraGVpZGNueXlxa2JsZ3p4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5NTgyMDIsImV4cCI6MjA4NzUzNDIwMn0.zqjStSUJHrY6Ed_TTyb0ujeYmfkXfLtbpmNWrW0Npi8';
 
-async function sbGet(key) {
+const SB_ERR = Symbol('sb-error');
+async function sbGetRow(key) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/performans?key=eq.${encodeURIComponent(key)}&select=value,created_at&limit=1`, {
+      cache: 'no-store', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY}
+    });
+    if (!r.ok) return SB_ERR;
+    const d = await r.json();
+    return d && d[0] ? {val: JSON.parse(d[0].value), ver: d[0].created_at} : {val: null, ver: null};
+  } catch(e) { return SB_ERR; }
+}
+async function sbGet(key, opts = {}) {
   try {
     const r = await fetch(`${SB_URL}/rest/v1/performans?key=eq.${encodeURIComponent(key)}&select=value&limit=1`, {
       headers: {
@@ -790,67 +801,44 @@ async function sbGet(key) {
         'Content-Type': 'application/json'
       }
     });
-    if(!r.ok) { console.error('sbGet error', r.status, await r.text()); return null; }
+    if(!r.ok) { console.error('sbGet error', r.status, await r.text()); return opts.strict ? SB_ERR : null; }
     const d = await r.json();
     return d && d[0] ? JSON.parse(d[0].value) : null;
-  } catch(e) { console.error('sbGet exception', e); return null; }
+  } catch(e) { console.error('sbGet exception', e); return opts.strict ? SB_ERR : null; }
 }
 
-async function sbSet(key, value) {
+async function sbSet(key, value, ver) {
+  // Sürüm kontrollü yazma: satır, okuduğumuzdan beri başka cihaz tarafından değiştirilmediyse güncellenir.
+  // Değiştirildiyse 'conflict' döner → önce yeniden birleştirilir. (Eski "sil + ekle" yöntemi kaldırıldı.)
+  const val = JSON.stringify(value);
+  const now = new Date().toISOString();
+  const H = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'};
+  // keepalive yalnızca sayfa kapanırken/arka plana geçerken ve gövde 64KB sınırının altındaysa:
+  // sınırı aşan keepalive isteğini tarayıcı sessizce düşürüyordu ("Failed to fetch") → kayıt buluta hiç ulaşmıyordu
+  const bodyBytes = new Blob([JSON.stringify({key, value: val, created_at: now})]).size;
+  const keepalive = document.visibilityState === 'hidden' && bodyBytes < 60000;
   try {
-    const body = JSON.stringify({key: key, value: JSON.stringify(value)});
-    // keepalive: sayfa kapanırken de istek tamamlanabilsin (tarayıcı limiti ~64KB)
-    const keepalive = body.length < 60000;
-    // First try to delete existing, then insert
-    await fetch(`${SB_URL}/rest/v1/performans?key=eq.${encodeURIComponent(key)}`, {
-      method: 'DELETE',
-      keepalive,
-      headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY
-      }
+    if (ver) {
+      const r = await fetch(`${SB_URL}/rest/v1/performans?key=eq.${encodeURIComponent(key)}&created_at=eq.${encodeURIComponent(ver)}`, {
+        method: 'PATCH', keepalive, headers: {...H, 'Prefer': 'return=representation'}, body: JSON.stringify({value: val, created_at: now})
+      });
+      if (!r.ok) { console.error('sbSet patch error', r.status, await r.text()); return 'err'; }
+      const rows = await r.json().catch(() => []);
+      return Array.isArray(rows) && rows.length ? 'ok' : 'conflict';
+    }
+    const r2 = await fetch(`${SB_URL}/rest/v1/performans`, {
+      method: 'POST', keepalive, headers: {...H, 'Prefer': 'return=minimal'}, body: JSON.stringify({key, value: val, created_at: now})
     });
-    const r = await fetch(`${SB_URL}/rest/v1/performans`, {
-      method: 'POST',
-      keepalive,
-      headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body
-    });
-    if(!r.ok) { console.error('sbSet error', r.status, await r.text()); }
-    else { console.log('sbSet ok:', key); }
-  } catch(e) { console.error('sbSet exception', e); }
+    if (!r2.ok) { console.error('sbSet insert error', r2.status, await r2.text()); return 'err'; }
+    return 'ok';
+  } catch(e) { console.error('sbSet exception', e); return 'err'; }
 }
 
-async function syncFromCloud() {
-  toast('☁️ Senkronize ediliyor...');
-  const wc = await sbGet('wc26');
-  const wd = await sbGet('wd26');
-  const wp = await sbGet('wp26');
-  const mn = await sbGet('mn26');
-  const mt = await sbGet('mt26');
-  const dg = await sbGet('dg26');
-  console.log('syncFromCloud wc:', wc ? 'var' : 'yok', 'wd:', wd ? 'var' : 'yok', 'wp:', wp ? 'var' : 'yok', 'mn:', mn ? 'var' : 'yok');
-  // Henüz buluta gönderilmemiş yerel değişikliğin üzerine yazma
-  if(wc && !_dirty.has('wc26')) { weekCats = wc; localStorage.setItem('wc26', JSON.stringify(wc)); }
-  if(wd && !_dirty.has('wd26')) { weekData = wd; localStorage.setItem('wd26', JSON.stringify(wd)); }
-  if(wp && !_dirty.has('wp26')) { weekPlan = wp; localStorage.setItem('wp26', JSON.stringify(wp)); }
-  if(mn && !_dirty.has('mn26')) { monthNotes = mn; localStorage.setItem('mn26', JSON.stringify(mn)); }
-  if(mt && !_dirty.has('mt26')) { monthTasks = mt; localStorage.setItem('mt26', JSON.stringify(mt)); }
-  if(dg && Array.isArray(dg.items) && !_dirty.has('dg26')) { delegated = dg; localStorage.setItem('dg26', JSON.stringify(dg)); }
-  if(wc || wd || wp || mn || mt || dg) {
-    if(currentQ < 4 && document.getElementById('app')) { renderWeekSelector(currentQ); renderWeek(currentWI); }
-    toast('✅ Senkronize edildi!');
-  }
-  else { toast('⚠️ Bulutta veri yok'); }
-}
-
-// Sadece değişen anahtarlar buluta gönderilir
-const _dirty = new Set();
+/* ══ SENKRON — cihazlar arası birleştirme ══
+   Her anahtar (haftalar, ay notları, delege listesi…) hafta/ay/iş bazında birleştirilir:
+   son ortak sürüme ("taban") göre yalnızca bir tarafta değişen kısım o taraftan alınır,
+   iki tarafta da değiştiyse bu cihazdaki son düzenleme kazanır. Hiç dokunulmamış varsayılan
+   hafta, diğer cihazdaki gerçek veriyi asla ezmez. Yazmadan önce her zaman buluttaki son hal okunur. */
 const CLOUD_KEYS = {
   dg26: () => delegated,
   wc26: () => weekCats,
@@ -859,19 +847,197 @@ const CLOUD_KEYS = {
   mn26: () => monthNotes,
   mt26: () => monthTasks,
 };
-let _saveTimer = null;
+const CLOUD_SET = {
+  dg26: v => { delegated = v; },
+  wc26: v => { weekCats = v; },
+  wd26: v => { weekData = v; },
+  wp26: v => { weekPlan = v; },
+  mn26: v => { monthNotes = v; },
+  mt26: v => { monthTasks = v; },
+};
+const _dirty = new Set();
+let _saveTimer = null, _syncing = null;
+const jstr = o => {
+  if (Array.isArray(o)) return '[' + o.map(jstr).join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + jstr(o[k])).join(',') + '}';
+  return JSON.stringify(o === undefined ? null : o);
+};
+const same = (a, b) => jstr(a) === jstr(b);
+const clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
+// Taban: bu cihazın bulutla en son uzlaştığı hal
+function baseGet(k) { try { const v = localStorage.getItem('sb26-base-' + k); return v ? JSON.parse(v) : undefined; } catch(e) { return undefined; } }
+function baseSet(k, v) { try { localStorage.setItem('sb26-base-' + k, JSON.stringify(v)); } catch(e) {} }
+// "Boş" sayılan parçalar: açılınca kendiliğinden oluşan varsayılan hafta, hiç girilmemiş gün tablosu vb.
+const _defSig = jstr(DEFAULT_CATS.map(c => [c.name, c.tasks.map(t => t.name)]));
+const BLANK = {
+  wc26: w => !Array.isArray(w) || jstr(w.map(c => [c.name, (c.tasks || []).map(t => t.name)])) === _defSig && !w.some(c => (c.tasks || []).some(t => Array.isArray(t.subs) && t.subs.length)),
+  wd26: w => !w || !JSON.stringify(w).match(/[1-9]/),
+  wp26: p => !p || (!(p.rocks || []).length && !(p.manual && ((p.manual.note || '').trim() || typeof p.manual.grade === 'number'))
+               && !(p.days || []).some(d => d && (((d.items || []).length) || (d.note || '').trim() || d.frog))),
+  mn26: m => !m || (!(m.goal || '').trim() && !(m.review || '').trim()),
+  mt26: l => !l || !l.length,
+};
+// Tek parça için hangi taraf alınır: 'l' (bu cihaz) / 'r' (bulut)
+function pick(l, r, b, blank) {
+  if (same(l, r)) return 'l';
+  if (l === undefined) return 'r';
+  if (r === undefined) return (b !== undefined && same(l, b)) ? 'r' : 'l';   // bulutta silinmiş, burada değişmemiş → sil
+  if (blank) { const bl = blank(l), br = blank(r); if (bl && !br) return 'r'; if (br && !bl) return 'l'; }
+  if (b !== undefined) { if (same(l, b)) return 'r'; if (same(r, b)) return 'l'; return 'l'; }
+  return JSON.stringify(l).length >= JSON.stringify(r).length ? 'l' : 'r';   // taban yok (ilk senkron): dolu olan kazanır
+}
+function mergeKeyed(L, R, B, blank) {
+  L = L || {}; R = R || {}; const out = {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) {
+    const side = pick(L[k], R[k], B ? B[k] : undefined, blank);
+    const v = side === 'l' ? L[k] : R[k];
+    if (v !== undefined) out[k] = clone(v);
+  }
+  return out;
+}
+// Haftalar: görev listesi (wc26) ile gün girişleri (wd26) birlikte taşınır, yoksa satırlar kayar
+function mergeWeeks(lc, rc, bc, ld, rd, bd) {
+  lc = lc || {}; rc = rc || {}; ld = ld || {}; rd = rd || {};
+  const C = {}, D = {};
+  for (const w of new Set([...Object.keys(lc), ...Object.keys(rc), ...Object.keys(ld), ...Object.keys(rd)])) {
+    if (same(lc[w], rc[w]) && lc[w] !== undefined) {
+      // Görev listesi aynı: gün girişlerini hücre hücre birleştir (iki cihaz farklı günleri işaretlediyse ikisi de kalır)
+      C[w] = clone(lc[w]);
+      const baseOk = bc && same(bc[w], lc[w]);
+      D[w] = mergeCells(ld[w], rd[w], baseOk && bd ? bd[w] : undefined);
+      continue;
+    }
+    const side = pick(lc[w], rc[w], bc ? bc[w] : undefined, BLANK.wc26);
+    const c = side === 'l' ? lc[w] : rc[w], d = side === 'l' ? ld[w] : rd[w];
+    if (c !== undefined) C[w] = clone(c);
+    if (d !== undefined) D[w] = clone(d);
+  }
+  return [C, D];
+}
+function mergeCells(l, r, b) {
+  if (same(l, r)) return clone(l);
+  if (!Array.isArray(l) || !Array.isArray(r)) return clone(pick(l, r, b, BLANK.wd26) === 'l' ? l : r);
+  const out = [];
+  for (let ci = 0; ci < Math.max(l.length, r.length); ci++) {
+    const lr = l[ci] || [], rr = r[ci] || [], row = [];
+    for (let ti = 0; ti < Math.max(lr.length, rr.length); ti++) {
+      const lt = lr[ti] || [], rt = rr[ti] || [], cells = [];
+      for (let di = 0; di < 7; di++) {
+        const lv = lt[di] || 0, rv = rt[di] || 0, bv = b?.[ci]?.[ti]?.[di];
+        cells.push(lv === rv ? lv : bv === undefined ? Math.max(lv, rv) : (lv === bv ? rv : lv));
+      }
+      row.push(cells);
+    }
+    out.push(row);
+  }
+  return out;
+}
+function mergeDeleg(L, R, B) {
+  const ix = o => Object.fromEntries(((o && o.items) || []).map(it => [it.id, it]));
+  const l = ix(L), r = ix(R), b = B ? ix(B) : undefined, order = [];
+  [...((R && R.items) || []), ...((L && L.items) || [])].forEach(it => { if (!order.includes(it.id)) order.push(it.id); });
+  const items = [];
+  for (const id of order) {
+    const side = pick(l[id], r[id], b ? b[id] : undefined, null);
+    const v = side === 'l' ? l[id] : r[id];
+    if (v !== undefined) items.push(clone(v));
+  }
+  return {items};
+}
+// Bulutla uzlaş: oku → birleştir → yerelde uygula → fark varsa yaz
+async function reconcile(keys) {
+  let changed = false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await reconcileOnce(keys);
+    changed = changed || r.changed;
+    if (!r.conflict) return changed;
+  }
+  keys.forEach(k => _dirty.add(k));
+  return changed;
+}
+async function reconcileOnce(keys) {
+  const want = new Set(keys);
+  if (want.has('wc26') || want.has('wd26')) { want.add('wc26'); want.add('wd26'); }
+  const ks = [...want];
+  const remote = {}, ver = {};
+  const rows = {};
+  await Promise.all(ks.map(async k => { rows[k] = await sbGetRow(k); }));
+  // Bulut okunamadıysa hiçbir şey yazma: yerel değişiklikler bekler, sonra tekrar denenir
+  if (ks.some(k => rows[k] === SB_ERR)) { keys.forEach(k => _dirty.add(k)); throw new Error('bulut okunamadı'); }
+  ks.forEach(k => { remote[k] = rows[k].val; ver[k] = rows[k].ver; });
+  const merged = {};
+  // Bulutta satır hiç yoksa bu "silindi" demek değildir (kayıp/eski hata olabilir): yerel veri aynen korunur ve yeniden yüklenir
+  const R = k => remote[k] === null ? CLOUD_KEYS[k]() : remote[k];
+  if (want.has('wc26')) {
+    [merged.wc26, merged.wd26] = mergeWeeks(weekCats, R('wc26'), baseGet('wc26'), weekData, R('wd26'), baseGet('wd26'));
+  }
+  for (const k of ks) {
+    if (k === 'wc26' || k === 'wd26') continue;
+    if (k === 'dg26') merged[k] = mergeDeleg(delegated, R(k), baseGet(k));
+    else merged[k] = mergeKeyed(CLOUD_KEYS[k](), R(k), baseGet(k), BLANK[k]);
+  }
+  let changedLocal = false, conflict = false;
+  for (const k of ks) {
+    if (!same(merged[k], CLOUD_KEYS[k]())) { CLOUD_SET[k](merged[k]); changedLocal = true; }
+    try { localStorage.setItem(k, JSON.stringify(merged[k])); } catch(e) {}
+    _dirty.delete(k);
+    if (remote[k] !== null && same(merged[k], remote[k])) { baseSet(k, merged[k]); continue; }
+    if (remote[k] === null && BLANK[k] && !Object.keys(merged[k] || {}).length) continue;
+    const res = await sbSet(k, merged[k], ver[k]);
+    if (res === 'ok') baseSet(k, merged[k]);
+    else if (res === 'conflict') conflict = true;   // başka cihaz araya girdi: yeniden oku-birleştir
+    else _dirty.add(k);                             // yazılamadı: sonra tekrar denenecek
+  }
+  return {changed: changedLocal, conflict};
+}
+async function syncFromCloud(opts = {}) {
+  if (_syncing) return _syncing;
+  if (!opts.quiet) toast('☁️ Senkronize ediliyor...');
+  clearTimeout(_saveTimer);
+  _syncing = (async () => {
+    try {
+      const changed = await reconcile(Object.keys(CLOUD_KEYS).filter(k => k !== '__'));
+      if (changed && currentQ < 4 && document.getElementById('app')) {
+        renderWeekSelector(currentQ); renderWeek(currentWI); updateHeroStats();
+      }
+      if (!opts.quiet) toast('✅ Senkronize edildi!');
+      else if (changed) toast('☁️ Diğer cihazdaki değişiklikler geldi');
+    } catch(e) { console.error('sync error', e); if (!opts.quiet) toast('⚠️ Senkron hatası'); }
+    finally { _syncing = null; }
+  })();
+  return _syncing;
+}
 async function flushCloud() {
   const keys = [..._dirty];
   if (!keys.length) return;
-  _dirty.clear();
-  console.log('saveToCloud başlıyor...', keys);
-  for (const k of keys) await sbSet(k, CLOUD_KEYS[k]());
-  console.log('saveToCloud bitti');
+  if (_syncing) { await _syncing; return flushCloud(); }
+  _syncing = (async () => {
+    try {
+      const changed = await reconcile(keys);
+      if (changed && document.visibilityState === 'visible' && currentQ < 4 && document.getElementById('app')) {
+        renderWeekSelector(currentQ); renderWeek(currentWI);
+      }
+    } catch(e) { console.error('flush error', e); keys.forEach(k => _dirty.add(k)); }
+    finally { _syncing = null; if (_dirty.size) { clearTimeout(_saveTimer); _saveTimer = setTimeout(flushCloud, 10000); } }
+  })();
+  return _syncing;
 }
 function saveToCloud() {
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(flushCloud, 1500);
 }
+// Bekleyen (buluta gidemeyen) kayıt varsa sayfadan çıkarken uyar
+window.addEventListener('beforeunload', e => { if (_dirty.size) { flushCloud(); e.preventDefault(); e.returnValue = ''; } });
+// Sekmeye geri dönünce / pencere odaklanınca ve açıkken dakikada bir buluttaki değişiklikleri çek
+let _lastPull = 0;
+function pullSoon() {
+  if (document.visibilityState !== 'visible' || Date.now() - _lastPull < 3000) return;
+  _lastPull = Date.now();
+  syncFromCloud({quiet: true});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullSoon(); });
+window.addEventListener('focus', pullSoon);
+setInterval(pullSoon, 60000);
 // Sekme kapanırken / telefonda başka uygulamaya geçilirken bekleyen kaydı hemen gönder
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { clearTimeout(_saveTimer); flushCloud(); }
@@ -2542,11 +2708,11 @@ function buildMonthView(wi) {
 })();
 updateHeroStats();
 </script>
-<script>window.addEventListener("load", () => { setTimeout(syncFromCloud, 2000); });</script>
+<script>window.addEventListener("load", () => { setTimeout(() => { _lastPull = Date.now(); syncFromCloud({quiet: true}); }, 1500); });</script>
 <script>
 /* Kendi kendini güncelleme: tarayıcı eski sürümü önbellekten açarsa, yayındaki sürümü (önbelleksiz) kontrol eder,
    yeni sürüm varsa sayfayı bir kez yeniler. Bekleyen bulut kaydı varsa önce gönderilir. */
-const APP_VER = '202611261417';
+const APP_VER = '202612011324';
 async function checkAppUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
