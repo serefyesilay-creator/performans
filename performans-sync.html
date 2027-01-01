@@ -652,13 +652,64 @@ button,input,select,textarea{font-family:var(--font);}
 .dg-link a:hover{text-decoration:underline;}
 .dg-link button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 7px;border-radius:50%;}
 .dg-link button:hover{color:var(--red);}
+/* ══ YIL HEDEFLERİ ══ */
+.gl-wrap{max-width:820px;margin:0 auto;}
+.gl-sum{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;}
+.gl-sum-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;}
+.gl-sum-top h3{font-size:19px;letter-spacing:-.02em;}
+.gl-sum-top span{font-size:12.5px;color:var(--muted);text-align:right;}
+.gl-mini{display:grid;grid-template-columns:24px minmax(0,1fr) 90px 44px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:7px 4px;border-radius:8px;font-family:var(--font);font-size:13.5px;color:var(--text);text-align:left;cursor:pointer;}
+.gl-mini:hover{background:#f5f5f7;}
+.gl-mini .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gl-mini .pc{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px;}
+.gl-bar{height:6px;border-radius:3px;background:var(--hair);overflow:hidden;}
+.gl-bar div{height:100%;background:var(--green);border-radius:3px;}
+.gl-card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;scroll-margin-top:70px;}
+.gl-head{display:block;width:100%;border:0;background:none;padding:16px 18px;text-align:left;font-family:var(--font);color:var(--text);cursor:pointer;}
+.gl-line{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.gl-ic{font-size:21px;line-height:1.2;}
+.gl-t{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
+.gl-t small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;}
+.gl-arr{color:var(--muted);font-size:12px;padding-top:5px;}
+.gl-body{border-top:1px solid var(--hair);padding:4px 18px 16px;}
+.gl-sec{font-size:12.5px;font-weight:600;color:var(--muted);margin:16px 0 7px;}
+.gl-area,.gl-in{width:100%;min-width:0;border:0;border-radius:10px;background:#f2f2f5;padding:10px 12px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;}
+.gl-area{resize:vertical;min-height:62px;line-height:1.45;}
+.gl-area:focus,.gl-in:focus{background:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.2);}
+.gl-cnt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.gl-cnt button{width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,113,227,.1);color:var(--accent);font-size:22px;cursor:pointer;}
+.gl-cnt b{font-size:22px;font-variant-numeric:tabular-nums;}
+.gl-cnt span{font-size:12.5px;color:var(--muted);}
+.gl-step{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:7px 0;border-top:1px solid var(--hair);}
+.gl-step:first-child{border-top:0;}
+.gl-step input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);cursor:pointer;}
+.gl-step .tx{width:100%;min-width:0;border:0;background:none;font-family:var(--font);font-size:14.5px;color:var(--text);outline:none;padding:3px 0;}
+.gl-step .tx:focus{box-shadow:0 1px 0 var(--accent);}
+.gl-step.done .tx{text-decoration:line-through;color:var(--muted);}
+.gl-meta{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--muted);}
+.gl-meta input[type=date]{border:0;background:#f2f2f5;border-radius:8px;padding:4px 8px;font-family:var(--font);font-size:12px;color:var(--text);}
+.gl-late{color:var(--red);font-weight:600;}
+.gl-row{display:flex;gap:8px;margin-top:8px;}
+.gl-row .gl-in{flex:1;}
+.gl-note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:#f5f5f7;border-radius:10px;padding:8px 12px;margin-top:6px;font-size:13.5px;line-height:1.45;}
+.gl-note p{white-space:pre-wrap;overflow-wrap:anywhere;}
+.gl-note small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px;}
+.gl-set{margin-top:16px;border-top:1px solid var(--hair);padding-top:12px;}
+.gl-set summary{font-size:13px;color:var(--muted);cursor:pointer;}
+.gl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.gl-grid label{font-size:12px;color:var(--muted);min-width:0;}
+.gl-grid .gl-in{margin-top:4px;}
+.gl-grid .full{grid-column:1/-1;}
+@media(max-width:700px){.gl-area,.gl-in,.gl-step .tx{font-size:16px;}.gl-mini{grid-template-columns:24px minmax(0,1fr) 60px 42px;}}
+.q-tab[hidden]{display:none;}
+#gl-tab{order:-1;}
 </style>
 </head>
 <body>
 
 <nav class="data-bar" aria-label="Veri yönetimi">
   <div class="gn-inner">
-    <span style="display:inline-flex;align-items:center;min-width:0"><span class="gn-brand">Performans</span><span class="yr-tabs" id="yr-tabs" role="tablist" aria-label="Yıl"></span></span>
+    <span style="display:inline-flex;align-items:center;flex-shrink:0"><span class="gn-brand">Performans</span><span class="yr-tabs" id="yr-tabs" role="tablist" aria-label="Yıl"></span></span>
     <div class="gn-links">
       <button class="btn-export blue" onclick="syncFromCloud()">Senkronize Et</button>
       <button class="btn-export green" onclick="exportData()">Yedek Al</button>
@@ -686,6 +737,7 @@ button,input,select,textarea{font-family:var(--font);}
   <button class="q-tab" onclick="showQ(3,this)"><span class="qi">🍂</span><span class="ql">Q4 · Eki–Ara</span></button>
   <button class="q-tab" onclick="showQ(4,this)"><span class="qi">📊</span><span class="ql">Yıl Özeti</span></button>
   <button class="q-tab" onclick="showQ(5,this)"><span class="qi">📈</span><span class="ql">Grafikler</span></button>
+  <button class="q-tab" id="gl-tab" hidden onclick="showQ(6,this)"><span class="qi">🎯</span><span class="ql">Hedefler</span></button>
 </div>
 
 <div class="week-selector-wrap" id="week-selector-wrap"></div>
@@ -705,7 +757,7 @@ const YEAR_LAST = Math.max(YEAR_NOW, 2027);
 const YEAR = (() => { const p = parseInt(new URLSearchParams(location.search).get('y'), 10); return p >= YEAR_FIRST && p <= YEAR_LAST ? p : YEAR_NOW; })();
 const YS = String(YEAR).slice(2);
 // Haftaya bağlı veriler yıla göre ayrı anahtarda (wc26/wc27…); ay notları, ay görevleri, delege listesi ortak (anahtarları zaten yıl içerir)
-const K_WC = 'wc' + YS, K_WD = 'wd' + YS, K_WP = 'wp' + YS;
+const K_WC = 'wc' + YS, K_WD = 'wd' + YS, K_WP = 'wp' + YS, K_GL = 'gl' + YS;
 const START = yearStart(YEAR);
 const DAYS_SHORT = ['Pzt','Sal','Çar','Per','Cum','Cts','Paz'];
 const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -861,6 +913,7 @@ const CLOUD_KEYS = {
   [K_WP]: () => weekPlan,
   mn26: () => monthNotes,
   mt26: () => monthTasks,
+  ...(YEAR >= 2027 ? {[K_GL]: () => goals} : {}),
 };
 const CLOUD_SET = {
   dg26: v => { delegated = v; },
@@ -869,6 +922,7 @@ const CLOUD_SET = {
   [K_WP]: v => { weekPlan = v; },
   mn26: v => { monthNotes = v; },
   mt26: v => { monthTasks = v; },
+  [K_GL]: v => { goals = v; },
 };
 const _dirty = new Set();
 let _saveTimer = null, _syncing = null;
@@ -959,6 +1013,33 @@ function mergeDeleg(L, R, B) {
   }
   return {items};
 }
+// Hedefler: hedef, alan, adım ve not bazında birleşir; iki cihazda farklı adımlar yazılırsa ikisi de kalır
+function mergeById(L, R, B, each) {
+  const ix = a => Object.fromEntries((a || []).map(x => [x.id, x]));
+  const l = ix(L), r = ix(R), b = B ? ix(B) : {}, out = [];
+  for (const id of new Set([...(R || []), ...(L || [])].map(x => x.id))) {
+    if (l[id] === undefined) { if (!(b[id] !== undefined && same(r[id], b[id]))) out.push(clone(r[id])); continue; }   // burada silinmiş
+    if (r[id] === undefined) { if (!(b[id] !== undefined && same(l[id], b[id]))) out.push(clone(l[id])); continue; }   // bulutta silinmiş
+    out.push(each(l[id], r[id], b[id]));
+  }
+  return out;
+}
+function mergeFields(l, r, b) {
+  const o = {};
+  for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) {
+    const v = (b && same(l[k], b[k])) ? r[k] : l[k];
+    if (v !== undefined) o[k] = clone(v);
+  }
+  return o;
+}
+function mergeGoals(L, R, B) {
+  return {items: mergeById(L?.items, R?.items, B?.items, (l, r, b) => {
+    const o = mergeFields(l, r, b);
+    o.steps = mergeById(l.steps, r.steps, b?.steps, mergeFields);
+    o.notes = mergeById(l.notes, r.notes, b?.notes, mergeFields);
+    return o;
+  })};
+}
 // Bulutla uzlaş: oku → birleştir → yerelde uygula → fark varsa yaz
 async function reconcile(keys) {
   let changed = false;
@@ -989,6 +1070,7 @@ async function reconcileOnce(keys) {
   for (const k of ks) {
     if (k === K_WC || k === K_WD) continue;
     if (k === 'dg26') merged[k] = mergeDeleg(delegated, R(k), baseGet(k));
+    else if (k === K_GL) merged[k] = mergeGoals(goals, R(k), baseGet(k));
     else merged[k] = mergeKeyed(CLOUD_KEYS[k](), R(k), baseGet(k), BLANK[k]);
   }
   let changedLocal = false, conflict = false;
@@ -998,6 +1080,7 @@ async function reconcileOnce(keys) {
     _dirty.delete(k);
     if (remote[k] !== null && same(merged[k], remote[k])) { baseSet(k, merged[k]); continue; }
     if (remote[k] === null && BLANK[k] && !Object.keys(merged[k] || {}).length) continue;
+    if (remote[k] === null && k === K_GL && !merged[k].items.length) continue;
     const res = await sbSet(k, merged[k], ver[k]);
     if (res === 'ok') baseSet(k, merged[k]);
     else if (res === 'conflict') conflict = true;   // başka cihaz araya girdi: yeniden oku-birleştir
@@ -1015,6 +1098,7 @@ async function syncFromCloud(opts = {}) {
       if (changed && currentQ < 4 && document.getElementById('app')) {
         renderWeekSelector(currentQ); renderWeek(currentWI); updateHeroStats();
       }
+      if (changed) glRemoteRefresh();
       if (!opts.quiet) toast('✅ Senkronize edildi!');
       else if (changed) toast('☁️ Diğer cihazdaki değişiklikler geldi');
     } catch(e) { console.error('sync error', e); if (!opts.quiet) toast('⚠️ Senkron hatası'); }
@@ -1032,6 +1116,7 @@ async function flushCloud() {
       if (changed && document.visibilityState === 'visible' && currentQ < 4 && document.getElementById('app')) {
         renderWeekSelector(currentQ); renderWeek(currentWI);
       }
+      if (changed) glRemoteRefresh();
     } catch(e) { console.error('flush error', e); keys.forEach(k => _dirty.add(k)); }
     finally { _syncing = null; if (_dirty.size) { clearTimeout(_saveTimer); _saveTimer = setTimeout(flushCloud, 10000); } }
   })();
@@ -1068,6 +1153,7 @@ let monthNotes = JSON.parse(localStorage.getItem('mn26') || 'null') || {};
 let monthTasks = JSON.parse(localStorage.getItem('mt26') || 'null') || {};
 // delegated = { items: [ {id, text, who, given:'YYYY-AA-GG', due:'YYYY-AA-GG'|null, done, doneAt, checks:[{date, note}], links:[{id, url}]} ] } — haftadan bağımsız tek liste
 let delegated = JSON.parse(localStorage.getItem('dg26') || 'null') || {items: []};
+let goals = JSON.parse(localStorage.getItem(K_GL) || 'null') || {items: []};
 
 
 
@@ -1949,6 +2035,9 @@ function showQ(q,tabEl) {
     document.getElementById('week-selector-wrap').innerHTML='';
     app.innerHTML=buildChartsPage();
     setTimeout(initCharts,60);
+  } else if(q===6){
+    document.getElementById('week-selector-wrap').innerHTML='';
+    app.innerHTML=buildGoalsPage();
   } else {
     const qw=Q_WEEKS[q];
     renderWeekSelector(q);
@@ -1978,7 +2067,8 @@ function exportData() {
     weekPlan: weekPlan,
     monthNotes: monthNotes,
     monthTasks: monthTasks,
-    delegated: delegated
+    delegated: delegated,
+    goals: YEAR >= 2027 ? goals : undefined
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -2041,6 +2131,7 @@ function importData() {
     if(payload.monthNotes) monthNotes = payload.monthNotes;
     if(payload.monthTasks) monthTasks = payload.monthTasks;
     if(payload.delegated && Array.isArray(payload.delegated.items)) { delegated = payload.delegated; saveDelegated(); }
+    if(YEAR >= 2027 && payload.goals && Array.isArray(payload.goals.items)) { goals = payload.goals; saveGoals(); }
     save(); savePlan(); saveMonth(); saveMonthTasks();
     document.getElementById('import-modal').remove();
     toast('✅ Veriler basariyla yuklendi!');
@@ -2442,6 +2533,7 @@ function mtSyncFromWeek(wi, ci, ti, wasDone) {
   if (!task) return;
   const nowDone = taskIsDone(wi, ci, ti);
   if (nowDone === wasDone) return;
+  glSyncFromWeek(task, nowDone);
   const key = monthRole(wi).key, list = getMonthTasks(key);
   if (nowDone) {
     const i = list.findIndex(x => (task.mt && x.id === task.mt) || mtNorm(x.text) === mtNorm(task.name));
@@ -2722,6 +2814,191 @@ function buildMonthView(wi) {
 }
 
 /* ══════════════════════════════════════════════════════════
+   YIL HEDEFLERİ — düşünceler, adımlar, ilerleme
+   goals.items = [{id, icon, title, area, due, type:'steps'|'count', cur, target, unit, why,
+                   steps:[{id,text,due,done,doneAt}], notes:[{id,date,text}]}]
+   Haftaya eklenen adım, haftalık görevde task.gl = adım id ile bağlıdır.
+══════════════════════════════════════════════════════════ */
+const GL_AREAS = ['Ajans', 'YouTube', 'Finans', 'Kişisel'];
+const glOpen = new Set();
+function saveGoals() {
+  try { localStorage.setItem(K_GL, JSON.stringify(goals)); _dirty.add(K_GL); saveToCloud(); }
+  catch(e) { toast('⚠️ Depolama dolu, eski veriler silinebilir'); }
+}
+function glFind(id) { return goals.items.find(g => g.id === id); }
+function glStep(id, sid) { return (glFind(id)?.steps || []).find(s => s.id === sid); }
+function glPct(g) {
+  if (g.type === 'count') return g.target > 0 ? Math.min(100, Math.round((g.cur || 0) / g.target * 100)) : 0;
+  const s = g.steps || [];
+  return s.length ? Math.round(s.filter(x => x.done).length / s.length * 100) : 0;
+}
+function glInfo(g) {
+  if (g.type === 'count') return `${nf(g.cur || 0)}/${nf(g.target || 0)} ${g.unit || ''}`.trim();
+  const s = g.steps || [];
+  return s.length ? `${s.filter(x => x.done).length}/${s.length} adım` : 'adım yazılmadı';
+}
+// Sayılı hedefte kalan işi kalan süreye böler
+function glPace(g) {
+  const left = (g.target || 0) - (g.cur || 0);
+  if (left <= 0) return '🎉 Hedef tamam';
+  if (!g.due) return `Kalan ${nf(left)}`;
+  const today = dgDate(dgToday()), from = today < new Date(YEAR,0,1) ? new Date(YEAR,0,1) : today;
+  const days = Math.round((dgDate(g.due) - from) / 86400000) + 1;
+  if (days <= 0) return `Kalan ${nf(left)} · süre doldu`;
+  const w = left / (days / 7), m = left / (days / 30.4);
+  const f = n => String(+n.toFixed(1)).replace('.', ',');
+  return `Kalan ${nf(left)} · ${w >= 1 ? `haftada ${f(w)}` : `ayda ${f(m)}`} gerekiyor`;
+}
+const glWeek = () => Math.min(TODAY_WI, WEEKS.length - 1);
+// Adımın bağlı olduğu en son hafta
+function glInWeek(sid) {
+  const ws = Object.keys(weekCats).filter(w => (weekCats[w] || []).some(c => (c.tasks || []).some(t => t.gl === sid)));
+  return ws.length ? Math.max(...ws.map(Number)) : -1;
+}
+
+function buildGoalsPage() {
+  const L = goals.items;
+  const avg = L.length ? Math.round(L.reduce((a, g) => a + glPct(g), 0) / L.length) : 0;
+  return `<div class="gl-wrap">
+    <div class="gl-sum">
+      <div class="gl-sum-top"><h3>🎯 ${YEAR} Hedefleri</h3><span>${L.length ? `${L.length} hedef · ortalama %${avg}` : ''}</span></div>
+      ${L.map(g => `<button class="gl-mini" onclick="glGo('${g.id}')"><span>${esc(g.icon || '🎯')}</span><span class="nm">${esc(g.title)}</span>
+        <span class="gl-bar"><div style="width:${glPct(g)}%"></div></span><span class="pc">%${glPct(g)}</span></button>`).join('')
+        || '<div class="mt-empty">Henüz hedef yok. Aşağıdan ekle.</div>'}
+    </div>
+    ${L.map(buildGoalCard).join('')}
+    <div class="gl-sum"><div class="gl-sec" style="margin-top:0">Yeni hedef</div>
+      <div class="gl-row" style="margin-top:0"><input class="gl-in" id="gl-new" placeholder="Hedefini yaz" onkeydown="if(event.key==='Enter')glAdd()"><button class="btn-add" onclick="glAdd()">Ekle</button></div>
+    </div>
+  </div>`;
+}
+function buildGoalCard(g) {
+  const open = glOpen.has(g.id), id = g.id;
+  const head = `<button class="gl-head" aria-expanded="${open}" onclick="glToggle('${id}')">
+      <div class="gl-line"><span class="gl-ic">${esc(g.icon || '🎯')}</span>
+        <span class="gl-t">${esc(g.title)}<small>${esc([g.area, glInfo(g), g.due ? 'bitiş ' + dgFmt(g.due) : ''].filter(Boolean).join(' · '))}</small></span>
+        <span class="gl-arr">${open ? '▲' : '▼'}</span></div>
+      <div class="gl-bar"><div style="width:${glPct(g)}%"></div></div>
+    </button>`;
+  if (!open) return `<div class="gl-card" id="gl-${id}">${head}</div>`;
+  const steps = (g.steps || []).map(s => {
+    const w = glInWeek(s.id), late = s.due && !s.done && dgDiff(s.due) < 0;
+    return `<div class="gl-step ${s.done ? 'done' : ''}">
+      <input type="checkbox" aria-label="Adım tamamlandı" ${s.done ? 'checked' : ''} onchange="glStepToggle('${id}','${s.id}',this.checked)">
+      <input class="tx" aria-label="Adım" value="${esc(s.text)}" oninput="glStepEdit('${id}','${s.id}','text',this.value)">
+      <button class="btn-icon danger" title="Adımı sil" onclick="glStepDel('${id}','${s.id}')">×</button>
+      <div class="gl-meta">${s.done ? `<span>✓ ${s.doneAt ? dgFmt(s.doneAt) : 'bitti'}</span>` : `
+        <label class="${late ? 'gl-late' : ''}">${late ? 'Gecikti' : 'Tarih'} <input type="date" value="${esc(s.due || '')}" onchange="glStepEdit('${id}','${s.id}','due',this.value||null)"></label>
+        ${w >= glWeek() ? `<span class="mt-inweek">📌 H${w + 1} görevlerinde</span>` : `<button class="mt-toweek" onclick="glWeekOpen(event,'${id}','${s.id}')">＋ Haftaya ekle</button>`}`}
+      </div></div>`;
+  }).join('');
+  const notes = [...(g.notes || [])].reverse().map(n => `<div class="gl-note"><p><small>${dgFmt(n.date)}</small>${esc(n.text)}</p>
+      <button class="btn-icon danger" title="Notu sil" onclick="glNoteDel('${id}','${n.id}')">×</button></div>`).join('');
+  return `<div class="gl-card" id="gl-${id}">${head}<div class="gl-body">
+    ${g.type === 'count' ? `<div class="gl-cnt"><button aria-label="Bir azalt" onclick="glCount('${id}',-1)">−</button><b>${nf(g.cur || 0)}/${nf(g.target || 0)}</b><button aria-label="Bir artır" onclick="glCount('${id}',1)">+</button><span>${glPace(g)}</span></div>` : ''}
+    <div class="gl-sec">Neden istiyorum?</div>
+    <textarea class="gl-area" placeholder="Bu hedef sana ne kazandıracak?" oninput="glEdit('${id}','why',this.value)">${esc(g.why || '')}</textarea>
+    <div class="gl-sec">Adımlar</div>
+    <div>${steps || '<div class="mt-empty">Yapılması gereken ilk işi yaz.</div>'}</div>
+    <div class="gl-row"><input class="gl-in" id="gls-${id}" placeholder="Yeni adım" onkeydown="if(event.key==='Enter')glStepAdd('${id}')"><button class="btn-add" onclick="glStepAdd('${id}')">Ekle</button></div>
+    <div class="gl-sec">Düşünceler</div>
+    <textarea class="gl-area" id="gln-${id}" placeholder="Aklına geleni yaz, bugünün tarihiyle kaydedilir"></textarea>
+    <div class="gl-row"><button class="btn-add" onclick="glNoteAdd('${id}')">Notu kaydet</button></div>
+    ${notes}
+    <details class="gl-set"><summary>Hedefi düzenle</summary><div class="gl-grid">
+      <label class="full">Hedef<input class="gl-in" value="${esc(g.title)}" onchange="glEdit('${id}','title',this.value.trim()||'Hedef',1)"></label>
+      <label>Simge<input class="gl-in" value="${esc(g.icon || '')}" onchange="glEdit('${id}','icon',this.value.trim(),1)"></label>
+      <label>Alan<select class="gl-in" onchange="glEdit('${id}','area',this.value,1)">${GL_AREAS.map(a => `<option ${a === g.area ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label>Bitiş<input type="date" class="gl-in" value="${esc(g.due || '')}" onchange="glEdit('${id}','due',this.value||null,1)"></label>
+      <label>İlerleme<select class="gl-in" onchange="glEdit('${id}','type',this.value,1)"><option value="steps" ${g.type !== 'count' ? 'selected' : ''}>Adımlardan</option><option value="count" ${g.type === 'count' ? 'selected' : ''}>Sayıyla</option></select></label>
+      ${g.type === 'count' ? `<label>Hedef sayı<input type="number" min="1" class="gl-in" value="${+g.target || ''}" onchange="glEdit('${id}','target',Math.max(1,+this.value||1),1)"></label>
+      <label>Birim<input class="gl-in" value="${esc(g.unit || '')}" placeholder="kitap, antrenman" onchange="glEdit('${id}','unit',this.value.trim(),1)"></label>` : ''}
+      <button class="btn-danger-out full" onclick="glDel('${id}')">Hedefi sil</button>
+    </div></details>
+  </div></div>`;
+}
+function renderGoals() {
+  const set = [...document.querySelectorAll('.gl-set[open]')].map(d => d.closest('.gl-card').id);
+  // Kaydedilmemiş yazılar (yeni adım / yeni not kutusu) yeniden çizimde kaybolmasın
+  const draft = [...document.querySelectorAll('#gl-new,[id^="gls-"],[id^="gln-"]')].filter(e => e.value).map(e => [e.id, e.value]);
+  document.getElementById('app').innerHTML = buildGoalsPage();
+  set.forEach(i => document.querySelector(`#${i} .gl-set`)?.setAttribute('open', ''));
+  draft.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; });
+}
+// Buluttan değişiklik geldi: kullanıcı yazıyorsa odağı bozma
+function glRemoteRefresh() {
+  if (currentQ !== 6) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { a.addEventListener('blur', () => setTimeout(() => { if (currentQ === 6) renderGoals(); }, 200), {once: true}); return; }
+  renderGoals();
+}
+function glToggle(id) { glOpen.has(id) ? glOpen.delete(id) : glOpen.add(id); renderGoals(); }
+function glGo(id) { glOpen.add(id); renderGoals(); document.getElementById('gl-' + id)?.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+function glAdd() {
+  const e = document.getElementById('gl-new'), title = e.value.trim();
+  if (!title) { e.focus(); return; }
+  e.value = '';
+  const g = {id: newId(), icon: '🎯', title, area: 'Kişisel', due: `${YEAR}-12-31`, type: 'steps', cur: 0, target: 0, unit: '', why: '', steps: [], notes: []};
+  goals.items.push(g); saveGoals(); glGo(g.id);
+}
+function glEdit(id, f, v, redraw) { const g = glFind(id); if (!g) return; g[f] = v; saveGoals(); if (redraw) renderGoals(); }
+function glDel(id) {
+  const g = glFind(id); if (!g || !confirm(`"${g.title}" hedefi, adımları ve notlarıyla silinecek. Emin misin?`)) return;
+  goals.items = goals.items.filter(x => x.id !== id); saveGoals(); renderGoals();
+}
+function glCount(id, d) { const g = glFind(id); if (!g) return; g.cur = Math.max(0, (+g.cur || 0) + d); saveGoals(); renderGoals(); }
+function glStepAdd(id) {
+  const g = glFind(id), e = document.getElementById('gls-' + id), text = e.value.trim();
+  if (!g || !text) { e.focus(); return; }
+  e.value = '';
+  (g.steps = g.steps || []).push({id: newId(), text, due: null, done: false});
+  saveGoals(); renderGoals(); document.getElementById('gls-' + id)?.focus();
+}
+function glStepEdit(id, sid, f, v) { const s = glStep(id, sid); if (!s) return; s[f] = v; saveGoals(); if (f === 'due') renderGoals(); }
+function glStepToggle(id, sid, on) { const s = glStep(id, sid); if (!s) return; s.done = on; s.doneAt = on ? dgToday() : null; saveGoals(); renderGoals(); }
+function glStepDel(id, sid) { const g = glFind(id); if (!g) return; g.steps = g.steps.filter(s => s.id !== sid); saveGoals(); renderGoals(); }
+function glNoteAdd(id) {
+  const g = glFind(id), e = document.getElementById('gln-' + id), text = e.value.trim();
+  if (!g || !text) { e.focus(); return; }
+  e.value = '';
+  (g.notes = g.notes || []).push({id: newId(), date: dgToday(), text});
+  saveGoals(); renderGoals();
+}
+function glNoteDel(id, nid) {
+  const g = glFind(id); if (!g || !confirm('Bu not silinsin mi?')) return;
+  g.notes = g.notes.filter(n => n.id !== nid); saveGoals(); renderGoals();
+}
+function glWeekOpen(e, id, sid) {
+  e.stopPropagation(); qpClose();
+  const wi = glWeek(), m = document.createElement('div');
+  m.className = 'qp-menu'; m.id = 'qp-menu';
+  m.innerHTML = `<div class="qp-title">H${wi + 1} (${WEEKS[wi].dateLabel}) · hangi kategoriye? (2 puan)</div>` + getCats(wi).map((c, ci) =>
+    `<button onclick="glToWeek('${id}','${sid}',${ci})"><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('');
+  m.addEventListener('click', ev => ev.stopPropagation());
+  document.body.appendChild(m);
+  const r = e.currentTarget.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+  let top = r.bottom + window.scrollY + 4;
+  if (r.bottom + m.offsetHeight + 8 > window.innerHeight) top = Math.max(window.scrollY + 8, r.top + window.scrollY - m.offsetHeight - 4);
+  m.style.left = Math.max(8, Math.min(r.left, vw - m.offsetWidth - 8)) + 'px'; m.style.top = top + 'px';
+}
+function glToWeek(id, sid, ci) {
+  qpClose();
+  const s = glStep(id, sid), wi = glWeek(), cat = getCats(wi)[ci];
+  if (!s || !cat) return;
+  cat.tasks.push({name: s.text, pts: 2, sessions: 1, deadline: null, gl: sid, glGoal: id});
+  syncWeekData(wi); save(); renderGoals(); updateHeroStats();
+  toast(`✅ "${s.text}" → H${wi + 1} · ${cat.name} (2p)`);
+}
+// Haftalık görev bitince (ya da geri alınınca) hedefteki adımı da işaretle
+function glSyncFromWeek(task, nowDone) {
+  if (!task.gl) return;
+  const s = glStep(task.glGoal, task.gl);
+  if (!s || !!s.done === nowDone) return;
+  s.done = nowDone; s.doneAt = nowDone ? dgToday() : null; saveGoals();
+  toast(nowDone ? `🎯 "${s.text}" hedefte de tamamlandı` : `↩️ "${s.text}" hedefte yeniden açıldı`);
+}
+
+/* ══════════════════════════════════════════════════════════
    YIL SEKMELERİ
 ══════════════════════════════════════════════════════════ */
 function yearUrl(y) { return location.pathname + (y === YEAR_NOW ? '' : '?y=' + y) + location.hash; }
@@ -2736,6 +3013,7 @@ async function switchYear(y) {
   document.getElementById('yr-tabs').innerHTML = yrs.map(y =>
     `<button class="yr-tab ${y === YEAR ? 'active' : ''}" role="tab" aria-selected="${y === YEAR}" onclick="switchYear(${y})">${y}</button>`).join('');
   document.title = `${YEAR} Haftalık Takip`;
+  if (YEAR >= 2027) { const t = document.getElementById('gl-tab'); t.hidden = false; t.querySelector('.ql').textContent = `${YEAR} Hedefleri`; }
   const sub = document.getElementById('stat-weeks-sub');
   if (sub) sub.textContent = `hafta · ${fmtDate(START)}'tan itibaren`;
   const q1 = document.querySelector('.q-tab .ql');
@@ -2768,7 +3046,7 @@ updateHeroStats();
 <script>
 /* Kendi kendini güncelleme: tarayıcı eski sürümü önbellekten açarsa, yayındaki sürümü (önbelleksiz) kontrol eder,
    yeni sürüm varsa sayfayı bir kez yeniler. Bekleyen bulut kaydı varsa önce gönderilir. */
-const APP_VER = '202612311200';
+const APP_VER = '202701011300';
 async function checkAppUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
