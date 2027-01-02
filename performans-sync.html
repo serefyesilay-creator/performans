@@ -688,6 +688,19 @@ button,input,select,textarea{font-family:var(--font);}
 .gl-book.done button{background:var(--green);border-color:var(--green);color:#fff;font-size:17px;}
 .gl-book input{flex:1;min-width:0;border:0;background:none;outline:none;padding:8px 0;font-family:var(--font);font-size:14.5px;color:var(--text);}
 .gl-book small{flex:none;font-size:11.5px;color:var(--muted);}
+.gl-dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;}
+.gl-dtop b{font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.gl-dtop b span{font-size:18px;font-weight:500;color:var(--muted);}
+.gl-dtop button{border:0;border-radius:20px;background:var(--green);color:#fff;font-family:var(--font);font-size:14px;font-weight:600;padding:11px 16px;cursor:pointer;}
+.gl-dtop button.on{background:rgba(52,199,89,.15);color:var(--green);}
+.gl-year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;margin-top:14px;}
+.gl-mon>span{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;}
+.gl-mon>span i{font-style:normal;color:var(--green);}
+.gl-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+.gl-days button{aspect-ratio:1;min-width:0;border:0;border-radius:4px;background:#e3e3e8;padding:0;cursor:pointer;}
+.gl-days button:disabled{background:#f0f0f3;cursor:default;}
+.gl-days button.on{background:#34c759;}
+.gl-days button.today{box-shadow:0 0 0 2px var(--accent);}
 .gl-bkinfo{font-size:12.5px;color:var(--muted);margin-top:10px;}
 .gl-step{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:7px 0;border-top:1px solid var(--hair);}
 .gl-step:first-child{border-top:0;}
@@ -709,7 +722,7 @@ button,input,select,textarea{font-family:var(--font);}
 .gl-grid label{font-size:12px;color:var(--muted);min-width:0;}
 .gl-grid .gl-in{margin-top:4px;}
 .gl-grid .full{grid-column:1/-1;}
-@media(max-width:700px){.gl-books{grid-template-columns:1fr;}.gl-area,.gl-in,.gl-step .tx,.gl-book input{font-size:16px;}.gl-mini{grid-template-columns:24px minmax(0,1fr) 60px 42px;}}
+@media(max-width:700px){.gl-books{grid-template-columns:1fr;}.gl-year{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;}.gl-days{gap:2px;}.gl-area,.gl-in,.gl-step .tx,.gl-book input{font-size:16px;}.gl-mini{grid-template-columns:24px minmax(0,1fr) 60px 42px;}}
 .q-tab[hidden]{display:none;}
 #gl-tab{order:-1;}
 </style>
@@ -1049,6 +1062,10 @@ function mergeGoals(L, R, B) {
     if (l.books || r.books) {
       o.books = mergeById(l.books, r.books, b?.books, mergeFields);
       if (glIsBooks(o)) o.cur = o.books.filter(x => x.done).length;
+    }
+    if (l.days || r.days) {
+      o.days = mergeById(l.days, r.days, b?.days, mergeFields);
+      if (glIsDays(o)) o.cur = (o.carry || 0) + o.days.length;
     }
     return o;
   })};
@@ -2831,6 +2848,7 @@ function buildMonthView(wi) {
    goals.items = [{id, icon, title, area, due, type:'steps'|'count', cur, target, unit, why,
                    steps:[{id,text,due,done,doneAt}], notes:[{id,date,text}],
                    books:[{id:'k1',name,done,doneAt}]}]  (birimi "kitap" olan sayılı hedefte)
+                   birimi "antrenman" olanda days:[{id:'2027-01-05'}] + carry (günü belli olmayan, önceden sayılanlar); cur = carry + days
    Haftaya eklenen adım, haftalık görevde task.gl = adım id ile bağlıdır.
 ══════════════════════════════════════════════════════════ */
 const GL_AREAS = ['Ajans', 'YouTube', 'Finans', 'Kişisel'];
@@ -2866,6 +2884,32 @@ function buildBooks(g) {
       <button role="checkbox" aria-checked="${!!x.done}" aria-label="${i + 1}. kitap okundu" onclick="glBookSet('${g.id}','${x.id}','done',${!x.done})">${x.done ? '✓' : i + 1}</button>
       <input aria-label="${i + 1}. kitabın adı" placeholder="Kitap adı" value="${esc(x.name || '')}" oninput="glBookSet('${g.id}','${x.id}','name',this.value)">
       ${x.done && x.doneAt ? `<small>${dgFmt(x.doneAt)}</small>` : ''}</div>`).join('')}</div><div class="gl-bkinfo">${glPace(g)}</div>`;
+}
+// Antrenman hedefi: yılın her günü bir kutu, işaretlenen gün yeşil
+function glIsDays(g) { return g.type === 'count' && (g.unit || '').trim().toLocaleLowerCase('tr') === 'antrenman'; }
+function glCarry(g) { return g.days ? (g.carry || 0) : (+g.cur || 0); }
+function glDayToggle(id, iso) {
+  const g = glFind(id); if (!g || iso > dgToday()) return;
+  g.carry = glCarry(g); g.days = g.days || [];
+  const on = !g.days.some(d => d.id === iso);
+  g.days = on ? [...g.days, {id: iso}] : g.days.filter(d => d.id !== iso);
+  g.cur = g.carry + g.days.length;
+  saveGoals(); renderGoals(); toast(on ? `✅ ${dgFmt(iso)} işaretlendi` : `↩️ ${dgFmt(iso)} kaldırıldı`);
+}
+function buildDays(g) {
+  const on = new Set((g.days || []).map(d => d.id)), today = dgToday(), carry = glCarry(g);
+  const months = MONTHS_TR.map((name, m) => {
+    const n = new Date(YEAR, m + 1, 0).getDate(), first = (new Date(YEAR, m, 1).getDay() + 6) % 7;
+    let cnt = 0, cells = '';
+    for (let d = 1; d <= n; d++) {
+      const iso = dgIso(new Date(YEAR, m, d)), y = on.has(iso); if (y) cnt++;
+      cells += `<button class="${y ? 'on' : ''}${iso === today ? ' today' : ''}" ${d === 1 ? `style="grid-column-start:${first + 1}"` : ''} ${iso > today ? 'disabled' : ''} title="${dgFmt(iso)}" aria-label="${dgFmt(iso)}" aria-pressed="${y}" onclick="glDayToggle('${g.id}','${iso}')"></button>`;
+    }
+    return `<div class="gl-mon"><span>${name}${cnt ? `<i>${cnt}</i>` : ''}</span><div class="gl-days">${cells}</div></div>`;
+  }).join('');
+  const inYear = today.startsWith(YEAR + '-'), t = on.has(today);
+  return `<div class="gl-dtop"><b>${nf(g.cur || 0)}<span>/${nf(g.target || 0)}</span></b>${inYear ? `<button class="${t ? 'on' : ''}" onclick="glDayToggle('${g.id}','${today}')">${t ? '✓ Bugün işaretli' : 'Bugün spor yaptım'}</button>` : ''}</div>
+    <div class="gl-year">${months}</div><div class="gl-bkinfo">${glPace(g)}${carry ? ` · ${nf(carry)} antrenman takvimden önce sayıldı` : ''}</div>`;
 }
 function glInfo(g) {
   if (g.type === 'count') return `${nf(g.cur || 0)}/${nf(g.target || 0)} ${g.unit || ''}`.trim();
@@ -2930,7 +2974,7 @@ function buildGoalCard(g) {
   const notes = [...(g.notes || [])].reverse().map(n => `<div class="gl-note"><p><small>${dgFmt(n.date)}</small>${esc(n.text)}</p>
       <button class="btn-icon danger" title="Notu sil" onclick="glNoteDel('${id}','${n.id}')">×</button></div>`).join('');
   return `<div class="gl-card" id="gl-${id}">${head}<div class="gl-body">
-    ${glIsBooks(g) ? buildBooks(g) : g.type === 'count' ? `<div class="gl-cnt"><button aria-label="Bir azalt" onclick="glCount('${id}',-1)">−</button><b>${nf(g.cur || 0)}/${nf(g.target || 0)}</b><button aria-label="Bir artır" onclick="glCount('${id}',1)">+</button><span>${glPace(g)}</span></div>` : ''}
+    ${glIsBooks(g) ? buildBooks(g) : glIsDays(g) ? buildDays(g) : g.type === 'count' ? `<div class="gl-cnt"><button aria-label="Bir azalt" onclick="glCount('${id}',-1)">−</button><b>${nf(g.cur || 0)}/${nf(g.target || 0)}</b><button aria-label="Bir artır" onclick="glCount('${id}',1)">+</button><span>${glPace(g)}</span></div>` : ''}
     <div class="gl-sec">Neden istiyorum?</div>
     <textarea class="gl-area" placeholder="Bu hedef sana ne kazandıracak?" oninput="glEdit('${id}','why',this.value)">${esc(g.why || '')}</textarea>
     <div class="gl-sec">Adımlar</div>
@@ -3081,7 +3125,7 @@ updateHeroStats();
 <script>
 /* Kendi kendini güncelleme: tarayıcı eski sürümü önbellekten açarsa, yayındaki sürümü (önbelleksiz) kontrol eder,
    yeni sürüm varsa sayfayı bir kez yeniler. Bekleyen bulut kaydı varsa önce gönderilir. */
-const APP_VER = '202701021310';
+const APP_VER = '202701021345';
 async function checkAppUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
