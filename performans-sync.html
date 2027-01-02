@@ -722,7 +722,14 @@ button,input,select,textarea{font-family:var(--font);}
 .gl-grid label{font-size:12px;color:var(--muted);min-width:0;}
 .gl-grid .gl-in{margin-top:4px;}
 .gl-grid .full{grid-column:1/-1;}
-@media(max-width:700px){.gl-books{grid-template-columns:1fr;}.gl-year{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;}.gl-days{gap:2px;}.gl-area,.gl-in,.gl-step .tx,.gl-book input{font-size:16px;}.gl-mini{grid-template-columns:24px minmax(0,1fr) 60px 42px;}}
+.gl-subs{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 4px;}
+.gl-sub{display:flex;align-items:center;min-width:0;background:#f5f5f7;border-radius:12px;}
+.gl-sub.done{background:rgba(52,199,89,.13);}
+.gl-sub .ck{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:9px 4px 9px 10px;text-align:left;font-family:var(--font);font-size:14.5px;color:var(--text);cursor:pointer;overflow-wrap:anywhere;}
+.gl-sub .ck i{flex:none;width:26px;height:26px;border:2px solid #c7c7cc;border-radius:50%;background:#fff;color:#fff;font-style:normal;font-size:14px;font-weight:700;display:grid;place-items:center;}
+.gl-sub.done .ck i{background:var(--green);border-color:var(--green);}
+.gl-subs .gl-row{grid-column:1/-1;margin-top:2px;}
+@media(max-width:700px){.gl-subs{grid-template-columns:1fr;grid-column:1/-1;}.gl-books{grid-template-columns:1fr;}.gl-year{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;}.gl-days{gap:2px;}.gl-area,.gl-in,.gl-step .tx,.gl-book input{font-size:16px;}.gl-mini{grid-template-columns:24px minmax(0,1fr) 60px 42px;}}
 .q-tab[hidden]{display:none;}
 #gl-tab{order:-1;}
 </style>
@@ -1054,10 +1061,18 @@ function mergeFields(l, r, b) {
   }
   return o;
 }
+function mergeStep(l, r, b) {
+  const o = mergeFields(l, r, b);
+  if (l.sub || r.sub) {
+    o.sub = mergeById(l.sub, r.sub, b?.sub, mergeFields);
+    if (o.sub.length && o.sub.every(x => x.done)) { o.done = true; o.doneAt = o.doneAt || dgToday(); }
+  }
+  return o;
+}
 function mergeGoals(L, R, B) {
   return {items: mergeById(L?.items, R?.items, B?.items, (l, r, b) => {
     const o = mergeFields(l, r, b);
-    o.steps = mergeById(l.steps, r.steps, b?.steps, mergeFields);
+    o.steps = mergeById(l.steps, r.steps, b?.steps, mergeStep);
     o.notes = mergeById(l.notes, r.notes, b?.notes, mergeFields);
     if (l.books || r.books) {
       o.books = mergeById(l.books, r.books, b?.books, mergeFields);
@@ -2846,7 +2861,7 @@ function buildMonthView(wi) {
 /* ══════════════════════════════════════════════════════════
    YIL HEDEFLERİ — düşünceler, adımlar, ilerleme
    goals.items = [{id, icon, title, area, due, type:'steps'|'count', cur, target, unit, why,
-                   steps:[{id,text,due,done,doneAt}], notes:[{id,date,text}],
+                   steps:[{id,text,due,done,doneAt,sub:[{id,text,done,doneAt}]}], notes:[{id,date,text}],
                    books:[{id:'k1',name,done,doneAt}]}]  (birimi "kitap" olan sayılı hedefte)
                    birimi "antrenman" olanda days:[{id:'2027-01-05'}] + carry (günü belli olmayan, önceden sayılanlar); cur = carry + days
    Haftaya eklenen adım, haftalık görevde task.gl = adım id ile bağlıdır.
@@ -2859,10 +2874,38 @@ function saveGoals() {
 }
 function glFind(id) { return goals.items.find(g => g.id === id); }
 function glStep(id, sid) { return (glFind(id)?.steps || []).find(s => s.id === sid); }
+// Alt maddeli adım (ör. namaz duaları) tiklenen madde oranında ilerler
+function glStepPart(s) { return s.done ? 1 : s.sub?.length ? s.sub.filter(x => x.done).length / s.sub.length : 0; }
+function glSubSave(s) {
+  const all = s.sub.length > 0 && s.sub.every(x => x.done);
+  if (all !== !!s.done) { s.done = all; s.doneAt = all ? dgToday() : null; }
+  saveGoals(); renderGoals();
+}
+function glSubToggle(id, sid, xid) {
+  const s = glStep(id, sid), x = s?.sub?.find(y => y.id === xid); if (!x) return;
+  x.done = !x.done; x.doneAt = x.done ? dgToday() : null; glSubSave(s);
+}
+function glSubAdd(id, sid) {
+  const s = glStep(id, sid), e = document.getElementById('glx-' + sid), text = e.value.trim();
+  if (!s || !text) { e.focus(); return; }
+  e.value = ''; (s.sub = s.sub || []).push({id: newId(), text, done: false}); glSubSave(s);
+  document.getElementById('glx-' + sid)?.focus();
+}
+function glSubDel(id, sid, xid) {
+  const s = glStep(id, sid), x = s?.sub?.find(y => y.id === xid);
+  if (!x || !confirm(`"${x.text}" listeden silinsin mi?`)) return;
+  s.sub = s.sub.filter(y => y.id !== xid); glSubSave(s);
+}
+function buildSubs(id, s) {
+  return `<div class="gl-subs">${s.sub.map(x => `<div class="gl-sub ${x.done ? 'done' : ''}">
+      <button class="ck" role="checkbox" aria-checked="${!!x.done}" onclick="glSubToggle('${id}','${s.id}','${x.id}')"><i>${x.done ? '✓' : ''}</i>${esc(x.text)}</button>
+      <button class="btn-icon danger" title="Listeden sil" aria-label="${esc(x.text)} sil" onclick="glSubDel('${id}','${s.id}','${x.id}')">×</button></div>`).join('')}
+    <div class="gl-row"><input class="gl-in" id="glx-${s.id}" placeholder="Listeye ekle" onkeydown="if(event.key==='Enter')glSubAdd('${id}','${s.id}')"><button class="btn-add" onclick="glSubAdd('${id}','${s.id}')">Ekle</button></div></div>`;
+}
 function glPct(g) {
   if (g.type === 'count') return g.target > 0 ? Math.min(100, Math.round((g.cur || 0) / g.target * 100)) : 0;
   const s = g.steps || [];
-  return s.length ? Math.round(s.filter(x => x.done).length / s.length * 100) : 0;
+  return s.length ? Math.round(s.reduce((a, x) => a + glStepPart(x), 0) / s.length * 100) : 0;
 }
 // Kitap hedefi: hedef sayısı kadar kutucuk; her kutuda tik + kitap adı
 function glIsBooks(g) { return g.type === 'count' && (g.unit || '').trim().toLocaleLowerCase('tr') === 'kitap' && g.target <= 100; }
@@ -2966,7 +3009,7 @@ function buildGoalCard(g) {
       <input type="checkbox" aria-label="Adım tamamlandı" ${s.done ? 'checked' : ''} onchange="glStepToggle('${id}','${s.id}',this.checked)">
       <input class="tx" aria-label="Adım" value="${esc(s.text)}" oninput="glStepEdit('${id}','${s.id}','text',this.value)">
       <button class="btn-icon danger" title="Adımı sil" onclick="glStepDel('${id}','${s.id}')">×</button>
-      <div class="gl-meta">${s.done ? `<span>✓ ${s.doneAt ? dgFmt(s.doneAt) : 'bitti'}</span>` : `
+      ${s.sub ? buildSubs(id, s) : ''}<div class="gl-meta">${s.sub?.length ? `<span>${s.sub.filter(x => x.done).length}/${s.sub.length} tamam</span>` : ''}${s.done ? `<span>✓ ${s.doneAt ? dgFmt(s.doneAt) : 'bitti'}</span>` : `
         <label class="${late ? 'gl-late' : ''}">${late ? 'Gecikti' : 'Tarih'} <input type="date" value="${esc(s.due || '')}" onchange="glStepEdit('${id}','${s.id}','due',this.value||null)"></label>
         ${w >= glWeek() ? `<span class="mt-inweek">📌 H${w + 1} görevlerinde</span>` : `<button class="mt-toweek" onclick="glWeekOpen(event,'${id}','${s.id}')">＋ Haftaya ekle</button>`}`}
       </div></div>`;
@@ -2999,7 +3042,7 @@ function buildGoalCard(g) {
 function renderGoals() {
   const set = [...document.querySelectorAll('.gl-set[open]')].map(d => d.closest('.gl-card').id);
   // Kaydedilmemiş yazılar (yeni adım / yeni not kutusu) yeniden çizimde kaybolmasın
-  const draft = [...document.querySelectorAll('#gl-new,[id^="gls-"],[id^="gln-"]')].filter(e => e.value).map(e => [e.id, e.value]);
+  const draft = [...document.querySelectorAll('#gl-new,[id^="gls-"],[id^="gln-"],[id^="glx-"]')].filter(e => e.value).map(e => [e.id, e.value]);
   document.getElementById('app').innerHTML = buildGoalsPage();
   set.forEach(i => document.querySelector(`#${i} .gl-set`)?.setAttribute('open', ''));
   draft.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; });
@@ -3125,7 +3168,7 @@ updateHeroStats();
 <script>
 /* Kendi kendini güncelleme: tarayıcı eski sürümü önbellekten açarsa, yayındaki sürümü (önbelleksiz) kontrol eder,
    yeni sürüm varsa sayfayı bir kez yeniler. Bekleyen bulut kaydı varsa önce gönderilir. */
-const APP_VER = '202701021345';
+const APP_VER = '202701021540';
 async function checkAppUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
